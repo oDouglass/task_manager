@@ -1,20 +1,101 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h2>{{ action }} Tarefa</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <div class="mb-3">
-        {{ form.title.label }} {{ form.title(class="form-control") }}
+<style>
+    .form-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 4vh;
+    }
+    .form-container {
+        background-color: var(--cor-fundo-2);
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        max-width: 600px; 
+        text-align: center;
+    }
+    .form-container h2 {
+        margin-bottom: 1.5rem;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--cor-primaria);
+    }
+    .form-group {
+        margin-bottom: 1.2rem;
+        text-align: left;
+    }
+    .form-group label {
+        margin-bottom: 0.4rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    .form-control, .form-select {
+        background-color: var(--cor-fundo-1);
+        border: 1px solid var(--cor-fundo-3);
+        color: var(--cor-texto);
+        border-radius: 0.5rem;
+        padding: 0.8rem;
+        font-size: 0.95rem;
+        width: 100%;
+    }
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: var(--cor-fundo-1);
+        color: var(--cor-texto);
+        border-color: var(--cor-primaria);
+        box-shadow: 0 0 10px rgba(96, 165, 250, 0.4);
+        outline: none;
+    }
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+</style>
+
+<div class="form-wrapper">
+    <div class="form-container">
+        <h2>{{ action }} Tarefa</h2>
+        
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.title.label() }}
+                {{ form.title(class="form-control", placeholder="Dê um título claro para a tarefa") }}
+            </div>
+
+            <div class="form-group">
+                {{ form.description.label() }}
+                {{ form.description(class="form-control", rows="4", placeholder="Descreva os detalhes da tarefa aqui...") }}
+            </div>
+
+            <div class="form-group">
+                {{ form.status.label() }}
+                {{ form.status(class="form-select") }}
+            </div>
+
+            <div class="form-group">
+                {{ form.assigned_to.label() }}
+                {{ form.assigned_to(class="form-select") }}
+            </div>
+
+            <div class="form-actions">
+                {{ form.submit(class="btn w-100") }}
+                <a href="{{ url_for('dashboard') }}" class="btn w-100" style="background: var(--cor-fundo-3);">Cancelar</a>
+            </div>
+        </form>
     </div>
-    <div class="mb-3">
-        {{ form.description.label }} {{ form.description(class="form-control") }}
-    </div>
-    <div class="mb-3">
-        {{ form.status.label }} {{ form.status(class="form-select") }}
-    </div>
-    <div class="mb-3">
-        {{ form.assigned_to.label }} {{ form.assigned_to(class="form-select") }}
-    </div>
-    {{ form.submit(class="btn btn-success") }}
-</form>
+</div>
 {% endblock %}

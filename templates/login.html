@@ -1,14 +1,108 @@
 {% extends "base.html" %}
+
+{% block flash_messages %}{% endblock %}
+
 {% block content %}
-<h2>Login</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <div class="mb-3">
-        {{ form.username.label }} {{ form.username(class="form-control") }}
+<style>
+    .login-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 4vh; 
+    }
+    .login-container {
+        background-color: var(--cor-fundo-2);
+        padding: 2rem; 
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        max-width: 400px; 
+        text-align: center;
+    }
+    .login-alert {
+        display: flex;
+        align-items: center;
+        padding: 0.7rem 1rem; 
+        margin-bottom: 1.5rem;
+        font-size: 0.85rem; 
+        font-weight: 500;
+        border-radius: 0.5rem; 
+        background-color: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+    }
+    .login-alert svg {
+        height: 1.1rem; 
+        width: 1.1rem; 
+        margin-right: 0.6rem;
+        flex-shrink: 0;
+    }
+    .login-container h2 {
+        margin-bottom: 1.5rem; 
+        font-size: 1.8rem; 
+        font-weight: 600;
+        color: var(--cor-primaria);
+    }
+    .form-group {
+        margin-bottom: 1.2rem; 
+        text-align: left;
+    }
+    .form-group label {
+        margin-bottom: 0.4rem;
+        font-weight: 500;
+        font-size: 0.9rem; 
+    }
+    .form-control {
+        background-color: var(--cor-fundo-1);
+        border: 1px solid var(--cor-fundo-3);
+        color: var(--cor-texto);
+        border-radius: 0.5rem; 
+        padding: 0.8rem; 
+        font-size: 0.95rem;
+    }
+    .form-control:focus {
+        background-color: var(--cor-fundo-1);
+        color: var(--cor-texto);
+        border-color: var(--cor-primaria);
+        box-shadow: 0 0 10px rgba(96, 165, 250, 0.4);
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if category == 'danger' %}
+                        <div class="login-alert" role="alert">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                            </svg>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>Acessar Conta</h2>
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.username.label() }}
+                {{ form.username(class="form-control", placeholder="Digite seu usuário") }}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label() }}
+                {{ form.password(class="form-control", placeholder="Digite sua senha") }}
+            </div>
+
+            {{ form.submit(class="btn w-100 mt-3", style="padding: 0.7rem; font-size: 1rem;") }}
+        </form>
     </div>
-    <div class="mb-3">
-        {{ form.password.label }} {{ form.password(class="form-control") }}
-    </div>
-    {{ form.submit(class="btn btn-success") }}
-</form>
+</div>
+
 {% endblock %}

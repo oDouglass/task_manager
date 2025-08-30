@@ -1,36 +1,155 @@
 {% extends "base.html" %}
-{% block content %}
-<h2>Minhas Tarefas</h2>
-<a href="{{ url_for('task_create') }}" class="btn btn-primary mb-3">+ Nova Tarefa</a>
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Título</th>
-            <th>Status</th>
-            <th>Atribuído a</th>
-            <th>Ações</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for task in tasks %}
-        <tr>
-            <td>{{ task.title }}</td>
-            <td>{{ task.status }}</td>
-            <td>{{ task.assigned_user.username if task.assigned_user else "Nenhum" }}</td>
-            <td>
-                <a href="{{ url_for('task_edit', task_id=task.id) }}" class="btn btn-sm btn-warning">Editar</a>
-                <a href="{{ url_for('task_delete', task_id=task.id) }}" class="btn btn-sm btn-danger">Excluir</a>
-                <a href="{{ url_for('dashboard') }}" class="btn btn-dark mb-3">Voltar ao Dashboard</a>
-                <a href="{{ url_for('task_create') }}" class="btn btn-primary mb-3">Nova Tarefa</a>
-            </td>
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="4">Nenhuma tarefa encontrada.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+{% block content %}
+<style>
+    .content-card {
+        background-color: var(--cor-fundo-2);
+        padding: 1.25rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        margin-bottom: 1.5rem;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--cor-fundo-3);
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .page-title {
+        color: var(--cor-primaria);
+        font-weight: 600;
+        font-size: 1.6rem;
+        margin: 0;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+    .filter-group .btn {
+        background-color: transparent;
+        border: 1px solid var(--cor-fundo-3);
+        color: #a0aec0;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        min-width: 140px;
+        text-align: center;
+        justify-content: center;
+    }
+    .filter-group .btn.active,
+    .filter-group .btn:hover {
+        background: var(--gradiente-btn);
+        border-color: transparent;
+        color: white !important;
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    .task-card {
+        background-color: var(--cor-fundo-1);
+        border-radius: 0.6rem;
+        padding: 0.8rem;
+        margin-bottom: 0.75rem;
+        border-left: 4px solid var(--cor-fundo-3);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .task-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .status-pendente { border-left-color: #64748b; }
+    .status-em-andamento { border-left-color: #f59e0b; }
+    .status-concluída { border-left-color: #10b981; }
+
+    .task-header, .task-meta, .task-description, .task-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+    }
+    .task-header { justify-content: space-between; }
+    .task-meta { font-size: 0.8rem; color: #a0aec0; }
+    .task-title { font-size: 1rem; font-weight: 600; color: var(--cor-texto); }
+    .badge-status { padding: 0.25em 0.6em; font-size: 0.7rem; border-radius: 0.5rem; }
+    .badge-pendente { background-color: #64748b; color: white; }
+    .badge-em-andamento { background-color: #f59e0b; color: var(--cor-fundo-1); }
+    .badge-concluida { background-color: #10b981; color: white; }
+    .avatar { width: 24px; height: 24px; border-radius: 50%; background-color: var(--cor-primaria); color: var(--cor-fundo-1); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; }
+    .task-description, .task-actions { flex-wrap: wrap; margin-top: 0.8rem; border-top: 1px solid var(--cor-fundo-3); padding-top: 0.8rem; width: 100%; }
+    .task-description details { width: 100%; }
+    .task-description summary { cursor: pointer; font-weight: 500; color: #a0aec0; font-size: 0.85rem; }
+    .task-description summary::-webkit-details-marker { display: none; }
+    .task-description p { margin-top: 0.5rem; font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; }
+    .btn-action { gap: 0.4rem; background: transparent; border: 1px solid var(--cor-fundo-3); color: #a0aec0; padding: 0.3rem 0.8rem; font-size: 0.8rem; border-radius: 0.5rem; text-decoration: none; transition: all 0.2s; }
+    .btn-action.edit:hover { border-color: #f59e0b; color: #f59e0b; }
+    .btn-action.delete:hover { border-color: #ef4444; color: #ef4444; }
+    .btn-action svg { width: 14px; height: 14px; }
+</style>
+
+{% set status_classes = {
+    "pendente": "badge-pendente",
+    "em andamento": "badge-em-andamento",
+    "concluída": "badge-concluida"
+} %}
+
+<div class="content-card">
+    <div class="page-header">
+        <h2 class="page-title">Minhas Tarefas</h2>
+        <div>
+            <a href="{{ url_for('dashboard') }}" class="btn me-2" style="background: var(--cor-fundo-3);">Voltar ao Dashboard</a>
+            <a href="{{ url_for('task_create') }}" class="btn">+ Nova Tarefa</a>
+        </div>
+    </div>
+
+    <div class="filter-group">
+        <strong>Filtrar por:</strong>
+        <a href="{{ url_for('task_list') }}" class="btn {% if not status_filter %}active{% endif %}">Todos</a>
+        <a href="{{ url_for('task_list', status='pendente') }}" class="btn {% if status_filter == 'pendente' %}active{% endif %}">Pendente</a>
+        <a href="{{ url_for('task_list', status='em andamento') }}" class="btn {% if status_filter == 'em andamento' %}active{% endif %}">Em Andamento</a>
+        <a href="{{ url_for('task_list', status='concluída') }}" class="btn {% if status_filter == 'concluída' %}active{% endif %}">Concluída</a>
+    </div>
+
+    {% for task in tasks %}
+    <div class="task-card status-{{ task.status|replace(' ', '-') }}">
+        <div class="task-header">
+            <span class="task-title">{{ task.title }}</span>
+            <span class="badge-status {{ status_classes[task.status] }}">{{ task.status|capitalize }}</span>
+        </div>
+        <div class="task-meta">
+            <div class="avatar">{{ task.assigned_user.username[0]|upper if task.assigned_user else '?' }}</div>
+            <span>Atribuído a: <strong>{{ task.assigned_user.username if task.assigned_user else "Ninguém" }}</strong></span>
+        </div>
+        {% if task.description %}
+        <div class="task-description">
+            <details>
+                <summary>Ver Detalhes</summary>
+                <p>{{ task.description }}</p>
+            </details>
+        </div>
+        {% endif %}
+        <div class="task-actions">
+            <a href="{{ url_for('task_edit', task_id=task.id) }}" class="btn-action edit">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="m13.586 3.586a2 2 0 1 1 2.828 2.828l-.793.793-2.828-2.828.793-.793ZM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828Z" /></svg>
+                Editar
+            </a>
+            <a href="{{ url_for('task_delete', task_id=task.id) }}" class="btn-action delete" onclick="return confirm('Tem certeza que deseja excluir esta tarefa?');">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-1.155.245-2.253.6-3.213 1.09a.75.75 0 0 0-.286 1.062c.157.274.46.393.743.279l.29-.116a35.39 35.39 0 0 1 12.923 0l.29.116a.75.75 0 0 0 .743-.279.75.75 0 0 0-.286-1.062 19.43 19.43 0 0 0-3.213-1.09v-.443A2.75 2.75 0 0 0 11.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM4.47 8.5a.75.75 0 0 0-1.492.15l.34 8.5A2.75 2.75 0 0 0 6.06 19h7.88a2.75 2.75 0 0 0 2.742-2.85l.34-8.5a.75.75 0 0 0-1.492-.15l-.34 8.5a1.25 1.25 0 0 1-1.248 1.28H6.06a1.25 1.25 0 0 1-1.248-1.28l-.34-8.5z" clip-rule="evenodd" />
+                </svg>
+                Excluir
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-center py-5">Nenhuma tarefa encontrada.</p>
+    {% endfor %}
+</div>
 
 {% endblock %}

@@ -1,83 +1,234 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h2>Bem-vindo, {{ current_user.username }}!</h2>
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--cor-primaria);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--cor-fundo-3);
+        padding-bottom: 1rem;
+    }
+    
+    .profile-widget {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #a0aec0;
+    }
+    .profile-widget .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
 
-<hr>
+    .content-card {
+        background-color: var(--cor-fundo-2);
+        padding: 1.25rem;
+        border-radius: 1rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        margin-bottom: 1.5rem;
+    }
+    .card-title {
+        color: var(--cor-texto);
+        font-weight: 500;
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
 
-<div class="mb-3">
-    <strong>Filtrar por status:</strong>
-    <a href="{{ url_for('dashboard') }}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">Todos</a>
-    <a href="{{ url_for('dashboard', status='pendente') }}" class="btn btn-sm {% if status_filter=='pendente' %}btn-dark{% else %}btn-outline-dark{% endif %}">Pendentes</a>
-    <a href="{{ url_for('dashboard', status='em andamento') }}" class="btn btn-sm {% if status_filter=='em andamento' %}btn-dark{% else %}btn-outline-dark{% endif %}">Em andamento</a>
-    <a href="{{ url_for('dashboard', status='concluída') }}" class="btn btn-sm {% if status_filter=='concluída' %}btn-dark{% else %}btn-outline-dark{% endif %}">Concluídas</a>
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    .filter-group .btn {
+        background-color: transparent;
+        border: 1px solid var(--cor-fundo-3);
+        color: #a0aec0;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        min-width: 140px;
+        text-align: center;
+        justify-content: center;
+    }
+    .filter-group .btn.active,
+    .filter-group .btn:hover {
+        background: var(--gradiente-btn);
+        border-color: transparent;
+        color: white !important;
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    .tasks-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+    @media (min-width: 992px) {
+        .tasks-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    .task-card {
+        background-color: var(--cor-fundo-1);
+        border-radius: 0.6rem;
+        padding: 0.8rem;
+        margin-bottom: 0.75rem;
+        border-left: 4px solid var(--cor-fundo-3);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .task-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .status-pendente { border-left-color: #64748b; }
+    .status-em-andamento { border-left-color: #f59e0b; }
+    .status-concluída { border-left-color: #10b981; }
+    .task-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.6rem;
+    }
+    .task-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--cor-texto);
+    }
+    .badge-status {
+        padding: 0.25em 0.6em; font-size: 0.7rem; border-radius: 0.5rem;
+    }
+    .badge-pendente { background-color: #64748b; color: white; }
+    .badge-em-andamento { background-color: #f59e0b; color: var(--cor-fundo-1); }
+    .badge-concluida { background-color: #10b981; color: white; }
+    .task-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: #a0aec0;
+    }
+    .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background-color: var(--cor-primaria);
+        color: var(--cor-fundo-1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+    .task-description details {
+        margin-top: 0.8rem;
+        border-top: 1px solid var(--cor-fundo-3);
+        padding-top: 0.8rem;
+    }
+    .task-description summary {
+        cursor: pointer;
+        font-weight: 500;
+        color: #a0aec0;
+        font-size: 0.85rem;
+    }
+    .task-description summary::-webkit-details-marker {
+        display: none;
+    }
+    .task-description p {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        line-height: 1.6;
+    }
+</style>
+
+{% set status_classes = {
+    "pendente": "badge-pendente",
+    "em andamento": "badge-em-andamento",
+    "concluída": "badge-concluida"
+} %}
+
+<div class="dashboard-header">
+    <h2 class="mb-0">Meu Painel de Tarefas</h2>
+    <div class="profile-widget">
+        <div class="avatar">{{ current_user.username[0]|upper }}</div>
+        <span>{{ current_user.username }}</span>
+    </div>
 </div>
 
-<hr>
-
-<h3>Minhas Tarefas Criadas</h3>
-<div class="mb-3">
-    <a href="{{ url_for('task_create') }}" class="btn btn-primary btn-sm">+ Nova Tarefa</a>
-    <a href="{{ url_for('task_list') }}" class="btn btn-secondary btn-sm">Ver Todas</a>
+<div class="content-card">
+    <div class="filter-group">
+        <strong>Filtrar por:</strong>
+        <a href="{{ url_for('dashboard') }}" class="btn {% if not status_filter %}active{% endif %}">Todos</a>
+        <a href="{{ url_for('dashboard', status='pendente') }}" class="btn {% if status_filter == 'pendente' %}active{% endif %}">Pendente</a>
+        <a href="{{ url_for('dashboard', status='em andamento') }}" class="btn {% if status_filter == 'em andamento' %}active{% endif %}">Em Andamento</a>
+        <a href="{{ url_for('dashboard', status='concluída') }}" class="btn {% if status_filter == 'concluída' %}active{% endif %}">Concluída</a>
+    </div>
 </div>
-<p>
-    Pendentes: <span class="badge bg-secondary">{{ my_counts["pendente"] }}</span>
-    | Em andamento: <span class="badge bg-warning text-dark">{{ my_counts["em andamento"] }}</span>
-    | Concluídas: <span class="badge bg-success">{{ my_counts["concluída"] }}</span>
-</p>
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Título</th>
-            <th>Status</th>
-            <th>Atribuído a</th>
-        </tr>
-    </thead>
-    <tbody>
+<div class="tasks-grid">
+    <div class="content-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="card-title mb-0">Minhas Tarefas Criadas</h3>
+            <a href="{{ url_for('task_create') }}" class="btn">+ Nova Tarefa</a>
+        </div>
         {% for task in my_tasks %}
-        <tr>
-            <td>{{ task.title }}</td>
-            <td>{{ task.status }}</td>
-            <td>{{ task.assigned_user.username if task.assigned_user else "Nenhum" }}</td>
-        </tr>
+        <div class="task-card status-{{ task.status|replace(' ', '-') }}">
+            <div class="task-header">
+                <span class="task-title">{{ task.title }}</span>
+                <span class="badge-status {{ status_classes[task.status] }}">{{ task.status|capitalize }}</span>
+            </div>
+            <div class="task-meta">
+                <div class="avatar">{{ task.assigned_user.username[0]|upper if task.assigned_user else '?' }}</div>
+                <span>Atribuído a: <strong>{{ task.assigned_user.username if task.assigned_user else "Ninguém" }}</strong></span>
+            </div>
+            {% if task.description %}
+            <div class="task-description">
+                <details>
+                    <summary>Ver Detalhes</summary>
+                    <p>{{ task.description }}</p>
+                </details>
+            </div>
+            {% endif %}
+        </div>
         {% else %}
-        <tr>
-            <td colspan="3">Nenhuma tarefa encontrada.</td>
-        </tr>
+        <p class="text-center py-4">Nenhuma tarefa encontrada com este status.</p>
         {% endfor %}
-    </tbody>
-</table>
+    </div>
 
-<hr>
-
-<h3>Tarefas Atribuídas a Mim</h3>
-<p>
-    Pendentes: <span class="badge bg-secondary">{{ assigned_counts["pendente"] }}</span>
-    | Em andamento: <span class="badge bg-warning text-dark">{{ assigned_counts["em andamento"] }}</span>
-    | Concluídas: <span class="badge bg-success">{{ assigned_counts["concluída"] }}</span>
-</p>
-
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Título</th>
-            <th>Status</th>
-            <th>Criado por</th>
-        </tr>
-    </thead>
-    <tbody>
+    <div class="content-card">
+        <h3 class="card-title">Tarefas Atribuídas a Mim</h3>
         {% for task in assigned_tasks %}
-        <tr>
-            <td>{{ task.title }}</td>
-            <td>{{ task.status }}</td>
-            <td>{{ task.owner.username }}</td>
-        </tr>
+        <div class="task-card status-{{ task.status|replace(' ', '-') }}">
+            <div class="task-header">
+                <span class="task-title">{{ task.title }}</span>
+                <span class="badge-status {{ status_classes[task.status] }}">{{ task.status|capitalize }}</span>
+            </div>
+            <div class="task-meta">
+                <div class="avatar">{{ task.owner.username[0]|upper }}</div>
+                <span>Criado por: <strong>{{ task.owner.username }}</strong></span>
+            </div>
+            {% if task.description %}
+            <div class="task-description">
+                <details>
+                    <summary>Ver Detalhes</summary>
+                    <p>{{ task.description }}</p>
+                </details>
+            </div>
+            {% endif %}
+        </div>
         {% else %}
-        <tr>
-            <td colspan="3">Nenhuma tarefa encontrada.</td>
-        </tr>
+        <p class="text-center py-4">Nenhuma tarefa encontrada com este status.</p>
         {% endfor %}
-    </tbody>
-</table>
+    </div>
+</div>
 
 {% endblock %}

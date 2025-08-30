@@ -1,14 +1,92 @@
 {% extends "base.html" %}
+
+{% block flash_messages %}{% endblock %}
+
 {% block content %}
-<h2>Registrar</h2>
-<form method="POST">
-    {{ form.hidden_tag() }}
-    <div class="mb-3">
-        {{ form.username.label }} {{ form.username(class="form-control") }}
+<style>
+    .form-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 4vh;
+    }
+    .form-container {
+        background-color: var(--cor-fundo-2);
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+    }
+    .form-container h2 {
+        margin-bottom: 1.5rem;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--cor-primaria);
+    }
+    .form-group {
+        margin-bottom: 1.2rem;
+        text-align: left;
+    }
+    .form-group label {
+        margin-bottom: 0.4rem;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    .form-control {
+        background-color: var(--cor-fundo-1);
+        border: 1px solid var(--cor-fundo-3);
+        color: var(--cor-texto);
+        border-radius: 0.5rem;
+        padding: 0.8rem;
+        font-size: 0.95rem;
+    }
+    .form-control:focus {
+        background-color: var(--cor-fundo-1);
+        color: var(--cor-texto);
+        border-color: var(--cor-primaria);
+        box-shadow: 0 0 10px rgba(96, 165, 250, 0.4);
+    }
+    .extra-links {
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+    }
+    .extra-links a {
+        color: var(--cor-primaria);
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .extra-links a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="form-wrapper">
+    <div class="form-container">
+        <h2>Criar Nova Conta</h2>
+        
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.username.label() }}
+                {{ form.username(class="form-control", placeholder="Escolha um nome de usuário") }}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label() }}
+                {{ form.password(class="form-control", placeholder="Crie uma senha forte") }}
+            </div>
+
+            {{ form.submit(class="btn w-100 mt-3", style="padding: 0.7rem; font-size: 1rem;") }}
+        </form>
+
+        <div class="extra-links">
+            <span>Já tem uma conta?</span>
+            <a href="{{ url_for('login') }}">Faça login</a>
+        </div>
     </div>
-    <div class="mb-3">
-        {{ form.password.label }} {{ form.password(class="form-control") }}
-    </div>
-    {{ form.submit(class="btn btn-primary") }}
-</form>
+</div>
+
 {% endblock %}

@@ -96,8 +96,12 @@ def logout():
 @app.route("/tasks")
 @login_required
 def task_list():
-    tasks = Task.query.filter_by(user_id=current_user.id).all()
-    return render_template("tasks.html", tasks=tasks)
+    status_filter = request.args.get("status")
+    query = Task.query.filter_by(user_id=current_user.id)
+    if status_filter:
+        query = query.filter_by(status=status_filter)
+    tasks = query.all()
+    return render_template("tasks.html", tasks=tasks, status_filter=status_filter)
 
 @app.route("/tasks/create", methods=["GET", "POST"])
 @login_required
