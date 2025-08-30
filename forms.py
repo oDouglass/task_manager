@@ -20,5 +20,5 @@ class TaskForm(FlaskForm):
         ("em andamento", "Em andamento"),
         ("concluída", "Concluída")
     ])
-    assigned_to = SelectField("Atribuir a", coerce=int, choices=[])
+    assigned_to = SelectField("Atribuir a", coerce=int, choices=[], default=0)
     submit = SubmitField("Salvar")

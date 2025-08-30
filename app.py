@@ -128,9 +128,11 @@ def task_edit(task_id):
         flash("Você não pode editar esta tarefa.", "danger")
         return redirect(url_for("task_list"))
 
-    form = TaskForm(obj=task)
+    form = TaskForm()
     form.assigned_to.choices = [(0, "Nenhum")] + [(u.id, u.username) for u in User.query.all()]
-    form.assigned_to.data = task.assigned_to or 0
+    if request.method == "GET":
+        form.process(obj=task)
+        form.assigned_to.data = task.assigned_to or 0
 
     if form.validate_on_submit():
         task.title = form.title.data
