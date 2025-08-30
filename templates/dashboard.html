@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Bem-vindo, {{ current_user.username }}!</h2>
+
+<hr>
+
+<div class="mb-3">
+    <strong>Filtrar por status:</strong>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">Todos</a>
+    <a href="{{ url_for('dashboard', status='pendente') }}" class="btn btn-sm {% if status_filter=='pendente' %}btn-dark{% else %}btn-outline-dark{% endif %}">Pendentes</a>
+    <a href="{{ url_for('dashboard', status='em andamento') }}" class="btn btn-sm {% if status_filter=='em andamento' %}btn-dark{% else %}btn-outline-dark{% endif %}">Em andamento</a>
+    <a href="{{ url_for('dashboard', status='concluída') }}" class="btn btn-sm {% if status_filter=='concluída' %}btn-dark{% else %}btn-outline-dark{% endif %}">Concluídas</a>
+</div>
+
+<hr>
+
+<h3>Minhas Tarefas Criadas</h3>
+<div class="mb-3">
+    <a href="{{ url_for('task_create') }}" class="btn btn-primary btn-sm">+ Nova Tarefa</a>
+    <a href="{{ url_for('task_list') }}" class="btn btn-secondary btn-sm">Ver Todas</a>
+</div>
+<p>
+    Pendentes: <span class="badge bg-secondary">{{ my_counts["pendente"] }}</span>
+    | Em andamento: <span class="badge bg-warning text-dark">{{ my_counts["em andamento"] }}</span>
+    | Concluídas: <span class="badge bg-success">{{ my_counts["concluída"] }}</span>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Status</th>
+            <th>Atribuído a</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in my_tasks %}
+        <tr>
+            <td>{{ task.title }}</td>
+            <td>{{ task.status }}</td>
+            <td>{{ task.assigned_user.username if task.assigned_user else "Nenhum" }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3">Nenhuma tarefa encontrada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<h3>Tarefas Atribuídas a Mim</h3>
+<p>
+    Pendentes: <span class="badge bg-secondary">{{ assigned_counts["pendente"] }}</span>
+    | Em andamento: <span class="badge bg-warning text-dark">{{ assigned_counts["em andamento"] }}</span>
+    | Concluídas: <span class="badge bg-success">{{ assigned_counts["concluída"] }}</span>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Status</th>
+            <th>Criado por</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in assigned_tasks %}
+        <tr>
+            <td>{{ task.title }}</td>
+            <td>{{ task.status }}</td>
+            <td>{{ task.owner.username }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3">Nenhuma tarefa encontrada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

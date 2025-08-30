@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Minhas Tarefas</h2>
+<a href="{{ url_for('task_create') }}" class="btn btn-primary mb-3">+ Nova Tarefa</a>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Status</th>
+            <th>Atribuído a</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in tasks %}
+        <tr>
+            <td>{{ task.title }}</td>
+            <td>{{ task.status }}</td>
+            <td>{{ task.assigned_user.username if task.assigned_user else "Nenhum" }}</td>
+            <td>
+                <a href="{{ url_for('task_edit', task_id=task.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                <a href="{{ url_for('task_delete', task_id=task.id) }}" class="btn btn-sm btn-danger">Excluir</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-dark mb-3">Voltar ao Dashboard</a>
+                <a href="{{ url_for('task_create') }}" class="btn btn-primary mb-3">Nova Tarefa</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">Nenhuma tarefa encontrada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
